@@ -316,8 +316,7 @@ const teamMemoryVideoFiles = [
   "AQPXyDTQtFj3fK36NewqfshxGOH_rHZT5mv_NqW3ORNokjJyuUXr4-TwgSFKM6-OINIv_Rc4KMn_NJzEvG-P6-XQ3iOJuY0hM51hbk023Q.mp4",
   "VID_20260423_134031 (1).mp4",
   "VID_20260423_134031.mp4",
-  "VID_20260423_134207.mp4",
-  "VID_20260423_134303.mp4"
+  "VID_20260423_134207.mp4"
 ];
 const hiGuysClipSources = [
   "assets/audio%20for%20team/2026-04-27%2018-09-43.mp4",
@@ -1023,8 +1022,8 @@ function initTeamTabPhonograph() {
 
   let activeTrackIndex = 0;
   let activeTrackFileIndex = 0;
-  const baseMusicVolume = 0.84;
-  const duckedMusicVolume = 0.28;
+  const baseMusicVolume = 0.72;
+  const duckedMusicVolume = 0.08;
   let volumeFadeFrame = null;
 
   const getActiveTrack = () => phonographTracks[activeTrackIndex];
