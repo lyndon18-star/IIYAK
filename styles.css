@@ -697,6 +697,253 @@ h3 {
   margin: 0;
 }
 
+.team-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.team-card {
+  min-height: 100%;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.team-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.team-list li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(82, 70, 52, 0.1);
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.team-slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.team-photo-frame {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fffdf9;
+}
+
+.team-photo-frame img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.team-photo-frame figcaption {
+  padding: 10px 14px 12px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.team-nav-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.team-nav-btn:hover,
+.team-nav-btn:focus-visible {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.team-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.team-dot {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(82, 70, 52, 0.24);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.team-dot.active {
+  transform: scale(1.15);
+  background: var(--accent);
+}
+
+.friend-quote-box {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  border-left: 3px solid rgba(166, 82, 43, 0.6);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.friend-quote {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.phonograph-wrap {
+  position: relative;
+  width: min(100%, 330px);
+  margin: 0 auto 18px;
+  padding: 26px 22px 28px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.76), transparent 44%),
+    linear-gradient(145deg, rgba(232, 218, 201, 0.76), rgba(245, 236, 223, 0.92));
+  box-shadow: var(--shadow-sm);
+}
+
+.phonograph-record {
+  position: relative;
+  width: min(100%, 250px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, rgba(17, 20, 24, 0.94) 0 18%, transparent 18%),
+    repeating-radial-gradient(circle at center, #26292c 0 2px, #171b1f 2px 5px);
+  box-shadow: 0 14px 30px rgba(16, 19, 22, 0.42);
+  animation: spinRecord 3.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.phonograph-record::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.phonograph-record::after {
+  content: "";
+  position: absolute;
+  inset: 47%;
+  border-radius: 50%;
+  background: #f5eee0;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.18);
+}
+
+.phonograph-record.is-spinning {
+  animation-play-state: running;
+}
+
+.record-label-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42%;
+  height: 42%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  clip-path: circle(50%);
+  object-fit: cover;
+  object-position: center;
+  border: 3px solid rgba(245, 238, 227, 0.88);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  z-index: 1;
+}
+
+.phonograph-arm {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 118px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #8d7f69, #b7a996);
+  transform-origin: 94% 50%;
+  transform: rotate(-18deg);
+  transition: transform 0.3s ease;
+}
+
+.phonograph-arm::before {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f0e7d7;
+  border: 2px solid #9a8a73;
+}
+
+.phonograph-arm::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #352f28;
+}
+
+.phonograph-wrap.playing .phonograph-arm {
+  transform: rotate(7deg);
+}
+
+.phonograph-controls {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.phonograph-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.audio-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+@keyframes spinRecord {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .page-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(min(280px, 100%), 0.9fr);
@@ -1049,6 +1296,7 @@ body.lightbox-open {
   .page-hero,
   .intro-grid,
   .article-layout,
+  .team-grid,
   .gallery-tools,
   .topwork-panel,
   .lightbox-dialog,
@@ -1157,10 +1405,21 @@ body.lightbox-open {
   .topwork-panel,
   .article-card,
   .chapter-card,
+  .team-card,
   .visit-panel,
   .intro-copy,
   .story-card {
     padding: 20px;
+  }
+
+  .team-nav-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+
+  .phonograph-wrap {
+    width: 100%;
   }
 
   .scroll-copy {

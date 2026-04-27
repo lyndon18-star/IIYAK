@@ -207,6 +207,106 @@ const artMoodPhrases = [
   "The strongest frames hold a balance between portraiture and the architecture around it.",
   "Color does most of the storytelling here: green, stone, gold, and finally electric blue."
 ];
+const teamMembers = [
+  "BAUTISTA, LYNDON A.",
+  "GARCIA, JAYVIE G.",
+  "ALIPOYO, ANGELICA PAULINE G.",
+  "CANTO, CHRISTIAN RAYNALD",
+  "ANDAYA, EILIS MAE S.",
+  "LEANO, TRICIA SALAZAR",
+  "BIACAN, TIFFANY QUENN DIAZ",
+  "PARAS, KURT JERSEY V.",
+  "AGOSTO, LIEZEL JERAINE I.",
+  "CORPUZ, STEPHANIE VICTORIO"
+];
+const teamPhotoSlides = [
+  {
+    file: "IMG_3775.JPG",
+    alt: "Team photo in front of the green gallery wall.",
+    caption: "At the green wall gallery."
+  },
+  {
+    file: "IMG_3779.JPG",
+    alt: "Friends posing in a museum space with stone-inspired architecture.",
+    caption: "Inside the ruins-inspired set."
+  },
+  {
+    file: "IMG_5964.JPG",
+    alt: "Friends posing with museum artworks in the background.",
+    caption: "Another gallery group shot."
+  },
+  {
+    file: "IMG_3780.JPG",
+    alt: "Team portrait in the ruins-inspired museum set.",
+    caption: "The gathering in Gallery II."
+  },
+  {
+    file: "IMG_3782.JPG",
+    alt: "Group waving inside a dramatic museum installation.",
+    caption: "Motion and energy in the room."
+  },
+  {
+    file: "IMG_3781.JPG",
+    alt: "Friends making playful hand gestures in front of a museum backdrop.",
+    caption: "Playful moment in Gallery II."
+  },
+  {
+    file: "IMG_5869.JPG",
+    alt: "Students standing in front of a projected sunset image.",
+    caption: "Before the light changed."
+  },
+  {
+    file: "IMG_5892.JPG",
+    alt: "Students looking at an immersive blue installation.",
+    caption: "First immersion."
+  },
+  {
+    file: "IMG_5902.JPG",
+    alt: "Group photo in the blue immersive museum room.",
+    caption: "Inside the blue installation."
+  },
+  {
+    file: "IMG_5911.JPG",
+    alt: "Wide view of a blue installation with suspended fish forms.",
+    caption: "Overhead, suspended."
+  },
+  {
+    file: "IMG_5921.JPG",
+    alt: "People walking through a blue neon-lit museum installation.",
+    caption: "Deeper in."
+  },
+  {
+    file: "IMG_5922.JPG",
+    alt: "Silhouetted visitors inside a bright blue immersive exhibit.",
+    caption: "Dissolved in light."
+  },
+  {
+    file: "IMG_5923.JPG",
+    alt: "Visitors standing in a glowing blue room with hanging art pieces.",
+    caption: "The last room."
+  }
+];
+const friendSadQuotes = [
+  "Some friendships fade quietly, but the memories stay loud.",
+  "We did not know those simple days would become the ones we miss most.",
+  "The hardest part of growing up is outgrowing the people who felt like home.",
+  "Even after years, some friends still visit us in our quietest thoughts.",
+  "We promised forever, but life had a different plan.",
+  "Not every goodbye is spoken; some are just slowly lived.",
+  "The photos stayed the same, but the people in them kept moving away."
+];
+const phonographTracks = [
+  {
+    artist: "Ben&Ben",
+    title: "Saranggola",
+    files: ["ben-and-ben-saranggola.mp3.mp3", "ben-and-ben-saranggola.mp3"]
+  },
+  {
+    artist: "Ed Sheeran",
+    title: "Photograph",
+    files: ["photograhp by ed sheeran.mp3", "photograph by ed sheeran.mp3"]
+  }
+];
 
 let activeGalleryFilter = "all";
 let revealObserver = null;
@@ -249,6 +349,14 @@ function buildAdditionalDescription(chapter, sequence) {
 
 function imagePath(fileName) {
   return `assets/images/${fileName}`;
+}
+
+function teamImagePath(fileName) {
+  return `assets/team/${encodeURIComponent(fileName)}`;
+}
+
+function audioPath(fileName) {
+  return `assets/audio/${encodeURIComponent(fileName)}`;
 }
 
 function toSlug(value) {
@@ -296,6 +404,14 @@ function getChapterCounts(entries) {
 
 function getRandomItem(items) {
   return items[Math.floor(Math.random() * items.length)];
+}
+
+function getCircularIndex(index, total) {
+  if (!total) {
+    return 0;
+  }
+
+  return ((index % total) + total) % total;
 }
 
 function getVisibleGalleryCount(selectedFilter) {
@@ -634,6 +750,274 @@ function initGalleryActions() {
   }
 }
 
+function initTeamFeature() {
+  const teamList = document.querySelector("[data-team-members]");
+  const photoElement = document.querySelector("[data-team-photo]");
+  const captionElement = document.querySelector("[data-team-caption]");
+  const dotsContainer = document.querySelector("[data-team-dots]");
+  const quoteElement = document.querySelector("[data-friend-quote]");
+  const prevButton = document.querySelector("[data-team-prev]");
+  const nextButton = document.querySelector("[data-team-next]");
+  const recordLabel = document.querySelector("[data-record-label]");
+  const recordDisc = document.querySelector("[data-record-disc]");
+  const phonograph = document.querySelector("[data-phonograph]");
+  const toggleButton = document.querySelector("[data-record-toggle]");
+  const nextTrackButton = document.querySelector("[data-track-next]");
+  const statusElement = document.querySelector("[data-player-status]");
+  const audioNote = document.querySelector("[data-audio-note]");
+  const audio = document.querySelector("[data-team-audio]");
+
+  if (teamList) {
+    teamList.innerHTML = teamMembers.map((member) => `<li>${member}</li>`).join("");
+  }
+
+  if (!photoElement || !captionElement || !dotsContainer || !prevButton || !nextButton || !teamPhotoSlides.length) {
+    return;
+  }
+
+  let activeSlide = 0;
+  let autoSlideTimer = null;
+  const autoSlideDelay = 3200;
+
+  const renderSlide = () => {
+    const photo = teamPhotoSlides[activeSlide];
+    const source = teamImagePath(photo.file);
+
+    photoElement.src = source;
+    photoElement.alt = photo.alt;
+    captionElement.textContent = photo.caption;
+
+    if (recordLabel) {
+      recordLabel.src = source;
+      recordLabel.alt = `Record label showing ${photo.caption.toLowerCase()}`;
+    }
+
+    dotsContainer.querySelectorAll("[data-team-dot]").forEach((dot) => {
+      const index = Number(dot.dataset.teamDot);
+      dot.classList.toggle("active", index === activeSlide);
+    });
+
+    if (quoteElement && friendSadQuotes.length) {
+      const quoteIndex = activeSlide % friendSadQuotes.length;
+      quoteElement.textContent = `"${friendSadQuotes[quoteIndex]}"`;
+    }
+  };
+
+  const showSlide = (index) => {
+    activeSlide = getCircularIndex(index, teamPhotoSlides.length);
+    renderSlide();
+  };
+
+  const stopAutoSlide = () => {
+    if (!autoSlideTimer) {
+      return;
+    }
+
+    window.clearInterval(autoSlideTimer);
+    autoSlideTimer = null;
+  };
+
+  const startAutoSlide = () => {
+    stopAutoSlide();
+    if (teamPhotoSlides.length < 2) {
+      return;
+    }
+
+    autoSlideTimer = window.setInterval(() => {
+      showSlide(activeSlide + 1);
+    }, autoSlideDelay);
+  };
+
+  const restartAutoSlide = () => {
+    startAutoSlide();
+  };
+
+  dotsContainer.innerHTML = teamPhotoSlides
+    .map(
+      (_, index) =>
+        `<button type="button" class="team-dot${index === 0 ? " active" : ""}" data-team-dot="${index}" aria-label="Show group photo ${index + 1}"></button>`
+    )
+    .join("");
+
+  dotsContainer.querySelectorAll("[data-team-dot]").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      showSlide(Number(dot.dataset.teamDot));
+      restartAutoSlide();
+    });
+  });
+
+  prevButton.addEventListener("click", () => {
+    showSlide(activeSlide - 1);
+    restartAutoSlide();
+  });
+  nextButton.addEventListener("click", () => {
+    showSlide(activeSlide + 1);
+    restartAutoSlide();
+  });
+
+  renderSlide();
+  startAutoSlide();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopAutoSlide();
+      return;
+    }
+    startAutoSlide();
+  });
+
+  if (!audio || !toggleButton || !recordDisc || !phonograph) {
+    return;
+  }
+
+  let activeTrackIndex = 0;
+  let activeTrackFileIndex = 0;
+
+  const getActiveTrack = () => phonographTracks[activeTrackIndex];
+  const getActiveTrackFile = (track, fileIndex = activeTrackFileIndex) => track?.files?.[fileIndex] || "";
+
+  const setPlayerState = (isPlaying) => {
+    const activeTrack = getActiveTrack();
+    const trackTitle = activeTrack?.title || "Music";
+    const trackArtist = activeTrack?.artist || "Unknown artist";
+
+    recordDisc.classList.toggle("is-spinning", isPlaying);
+    phonograph.classList.toggle("playing", isPlaying);
+    toggleButton.textContent = isPlaying ? `Pause ${trackTitle}` : `Play ${trackTitle}`;
+    toggleButton.setAttribute("aria-pressed", String(isPlaying));
+
+    if (statusElement) {
+      statusElement.textContent = isPlaying
+        ? `Now playing: ${trackArtist} - ${trackTitle}.`
+        : `Ready to play ${trackArtist} - ${trackTitle}.`;
+    }
+  };
+
+  const showAudioHelp = (track) => {
+    if (!track) {
+      return;
+    }
+
+    if (audioNote) {
+      audioNote.hidden = false;
+    }
+    if (statusElement) {
+      const options = (track.files || []).map((file) => `assets/audio/${file}`).join(" or ");
+      statusElement.textContent = `Audio file not found. Check ${options}.`;
+    }
+  };
+
+  const setTrackSource = (track, fileIndex = 0) => {
+    const fileName = getActiveTrackFile(track, fileIndex);
+    activeTrackFileIndex = fileIndex;
+    audio.src = audioPath(fileName);
+    audio.load();
+  };
+
+  const tryFallbackFile = (track) => {
+    if (!track?.files?.length) {
+      return false;
+    }
+
+    const nextFileIndex = activeTrackFileIndex + 1;
+    if (nextFileIndex >= track.files.length) {
+      return false;
+    }
+
+    setTrackSource(track, nextFileIndex);
+    return true;
+  };
+
+  const loadTrack = (index) => {
+    if (!phonographTracks.length) {
+      return null;
+    }
+
+    activeTrackIndex = getCircularIndex(index, phonographTracks.length);
+    const activeTrack = getActiveTrack();
+    setTrackSource(activeTrack, 0);
+    setPlayerState(false);
+    return activeTrack;
+  };
+
+  const playActiveTrack = async () => {
+    const activeTrack = getActiveTrack();
+    if (!activeTrack) {
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch (error) {
+      setPlayerState(false);
+      showAudioHelp(activeTrack);
+    }
+  };
+
+  toggleButton.addEventListener("click", async () => {
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    await playActiveTrack();
+  });
+
+  if (nextTrackButton) {
+    nextTrackButton.addEventListener("click", async () => {
+      const wasPlaying = !audio.paused;
+      const nextTrack = loadTrack(activeTrackIndex + 1);
+      if (!nextTrack) {
+        return;
+      }
+
+      if (audioNote) {
+        audioNote.hidden = true;
+      }
+
+      if (wasPlaying) {
+        await playActiveTrack();
+      }
+    });
+  }
+
+  audio.addEventListener("loadeddata", () => {
+    if (audioNote) {
+      audioNote.hidden = true;
+    }
+  });
+
+  audio.addEventListener("play", () => {
+    if (audioNote) {
+      audioNote.hidden = true;
+    }
+    setPlayerState(true);
+  });
+
+  audio.addEventListener("pause", () => setPlayerState(false));
+
+  audio.addEventListener("ended", () => {
+    audio.currentTime = 0;
+    setPlayerState(false);
+  });
+
+  audio.addEventListener("error", () => {
+    const track = getActiveTrack();
+    if (tryFallbackFile(track)) {
+      playActiveTrack();
+      return;
+    }
+
+    setPlayerState(false);
+    showAudioHelp(track);
+  });
+
+  const initialTrack = loadTrack(0);
+  if (!initialTrack && statusElement) {
+    statusElement.textContent = "No audio tracks configured.";
+  }
+}
+
 function updateLiveStats() {
   const chapterTotal = Object.keys(getChapterCounts(photoEntries)).length;
   const totalPhotos = photoEntries.length;
@@ -811,6 +1195,7 @@ try {
   renderGallery();
   renderGallerySpotlight();
   updateMoodText();
+  initTeamFeature();
   initGalleryActions();
   wireImageFallbacks();
   updateLiveStats();

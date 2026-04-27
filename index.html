@@ -28,6 +28,7 @@
         <a href="#overview">Overview</a>
         <a href="#highlights">Highlights</a>
         <a href="#story">Story</a>
+        <a href="#team">Team</a>
         <a href="#visit">Visit</a>
         <a class="btn btn-small" href="./gallery.html">Open Gallery</a>
       </nav>
@@ -145,6 +146,75 @@
             <p>
               The final chapter is the loosest. Poses are less composed, the attention more diffuse — and in that looseness, the photographs become more true. The exhibit does not end cleanly. It lingers in the people moving through its last rooms.
             </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="section section-soft">
+      <div class="container reveal">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="eyebrow">Group team</p>
+            <h2>Our Team, Photos, and Phonograph</h2>
+          </div>
+          <p class="section-note">
+            Browse our group photos with next and previous buttons, then play "Saranggola" by Ben&amp;Ben using a rotating team record.
+          </p>
+        </div>
+
+        <div class="team-grid">
+          <article class="team-card">
+            <p class="eyebrow">Members</p>
+            <ul class="team-list" data-team-members></ul>
+          </article>
+
+          <article class="team-card team-slider-card">
+            <p class="eyebrow">Group picture slider</p>
+            <div class="team-slider">
+              <button class="team-nav-btn" type="button" data-team-prev aria-label="Show previous group photo">&#10094;</button>
+              <figure class="team-photo-frame">
+                <img src="./assets/team/IMG_3775.JPG" alt="Team photo in front of the green gallery wall." data-team-photo loading="lazy">
+                <figcaption data-team-caption>At the green wall gallery.</figcaption>
+              </figure>
+              <button class="team-nav-btn" type="button" data-team-next aria-label="Show next group photo">&#10095;</button>
+            </div>
+            <div class="team-dots" data-team-dots aria-label="Group photo selector"></div>
+            <blockquote class="friend-quote-box" data-friend-quote-box>
+              <p class="friend-quote" data-friend-quote>
+                "Some friends become memories before we are ready to say goodbye."
+              </p>
+            </blockquote>
+          </article>
+
+          <article class="team-card phonograph-card">
+            <p class="eyebrow">Phonograph record</p>
+            <div class="phonograph-wrap" data-phonograph>
+              <div class="phonograph-record" data-record-disc>
+                <img
+                  class="record-label-image"
+                  src="./assets/team/IMG_3775.JPG"
+                  alt="Team photo printed on the record label."
+                  data-record-label
+                  loading="lazy"
+                >
+              </div>
+              <div class="phonograph-arm" aria-hidden="true"></div>
+            </div>
+
+            <div class="phonograph-controls">
+              <div class="phonograph-buttons">
+                <button class="btn btn-small" type="button" data-record-toggle aria-pressed="false">Play Saranggola</button>
+                <button class="btn btn-small btn-ghost" type="button" data-track-next>Next Music</button>
+              </div>
+              <p class="tool-caption" data-player-status>Ready to play Ben&amp;Ben - Saranggola.</p>
+              <p class="audio-note" data-audio-note hidden>
+                If audio does not start, check these file paths:
+                <code>assets/audio/ben-and-ben-saranggola.mp3.mp3</code> and
+                <code>assets/audio/photograhp by ed sheeran.mp3</code>.
+              </p>
+              <audio data-team-audio preload="metadata"></audio>
+            </div>
           </article>
         </div>
       </div>
