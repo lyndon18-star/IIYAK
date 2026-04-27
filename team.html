@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3eee4">
+  <title>Museum of Moments | Team Memories</title>
+  <meta name="description" content="Team memory gallery with friends photos, group pictures, and videos from the museum day.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="team-page">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="./index.html" aria-label="Museum of Moments home">
+        <span class="brand-mark">MoM</span>
+        <span class="brand-text">Museum of Moments</span>
+      </a>
+
+      <button class="menu-btn" data-menu-btn aria-expanded="false" aria-label="Open navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" data-nav aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./gallery.html">Museum Gallery</a>
+        <a href="#memories">Photos</a>
+        <a href="#videos">Videos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero-band">
+      <div class="container page-hero reveal">
+        <div>
+          <p class="eyebrow">Team memories</p>
+          <h1>Friends Memory Gallery</h1>
+        </div>
+        <p class="page-hero-copy">
+          This tab gathers all team photos, group pictures, and videos from our museum day. Every file in the team folder is shown here as one memory wall.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container reveal">
+        <blockquote class="feature-quote">
+          "Some friendships stay in photos long after the moment is gone."
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container reveal">
+        <div class="section-heading section-heading-split compact">
+          <div>
+            <p class="eyebrow">Memories reel</p>
+            <h2>Fading moments</h2>
+          </div>
+          <p class="section-note">
+            A continuous memory slideshow while the phonograph soundtrack plays.
+          </p>
+        </div>
+
+        <div class="team-memories-stage">
+          <figure class="memory-fade-stage">
+            <img
+              class="memory-fade-image"
+              src="./assets/team/IMG_3775.JPG"
+              alt="Team memory slideshow image."
+              data-memory-fade-image
+              loading="lazy"
+            >
+          </figure>
+
+          <article class="team-card team-player-card">
+            <p class="eyebrow">Phonograph record</p>
+            <div class="phonograph-wrap" data-phonograph>
+              <div class="phonograph-record" data-record-disc>
+                <img
+                  class="record-label-image"
+                  src="./assets/team/IMG_3775.JPG"
+                  alt="Team photo printed on the record label."
+                  data-record-label
+                  loading="lazy"
+                >
+              </div>
+              <div class="phonograph-arm" aria-hidden="true"></div>
+            </div>
+
+            <div class="phonograph-controls">
+              <div class="phonograph-buttons">
+                <button class="btn btn-small" type="button" data-record-toggle aria-pressed="false">Play Saranggola</button>
+                <button class="btn btn-small btn-ghost" type="button" data-track-next>Next Music</button>
+                <button class="btn btn-small btn-ghost" type="button" data-hi-guys-toggle aria-pressed="false">hi guys</button>
+              </div>
+              <p class="tool-caption" data-player-status>Ready to play Ben&amp;Ben - Saranggola.</p>
+              <p class="tool-caption" data-hi-guys-status>Tap "hi guys" to play all clips.</p>
+              <p class="audio-note" data-audio-note hidden>
+                If audio does not start, check:
+                <code>assets/audio/ben-and-ben-saranggola.mp3.mp3</code> and
+                <code>assets/audio/photograhp by ed sheeran.mp3</code>.
+              </p>
+              <audio data-team-audio preload="metadata"></audio>
+              <video data-hi-guys-video data-team-video="true" preload="metadata" playsinline hidden></video>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="memories" class="section">
+      <div class="container reveal">
+        <div class="section-heading section-heading-split compact">
+          <div>
+            <p class="eyebrow">Friends and group pictures</p>
+            <h2>All memory photos</h2>
+          </div>
+          <p class="section-note">
+            Showing <span data-team-image-count>0</span> photos from the team gallery.
+          </p>
+        </div>
+        <div class="photo-grid memory-grid" data-team-memory-grid></div>
+      </div>
+    </section>
+
+    <section id="videos" class="section">
+      <div class="container reveal">
+        <div class="section-heading section-heading-split compact">
+          <div>
+            <p class="eyebrow">Memories in motion</p>
+            <h2>All team videos</h2>
+          </div>
+          <p class="section-note">
+            Showing <span data-team-video-count>0</span> videos from the team gallery.
+          </p>
+        </div>
+        <div class="photo-grid memory-video-grid" data-team-video-grid></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-wrap">
+      <p>Museum of Moments</p>
+      <p>Friends, photos, and memories from one shared museum day. <span data-year></span></p>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>

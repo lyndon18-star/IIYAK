@@ -286,6 +286,45 @@ const teamPhotoSlides = [
     caption: "The last room."
   }
 ];
+const teamMemoryImageFiles = [
+  "192e935e-f8a9-4f24-8888-4c333e595485.jpg",
+  "1989178a-3885-43c0-8b74-087e74dc6f4b.jpg",
+  "1eb65ad5-796f-4886-8a3b-048d6652186e.jpg",
+  "2e60583e-543b-48f3-9496-da5d6b98c0dd.jpg",
+  "5028528c-6069-46f7-9c55-0bf2046db168.jpg",
+  "f09da2ea-4b7a-40fb-b0d5-314ad4a3a867.jpg",
+  "f60dd5eb-6c70-473f-8b73-1ad88897dd32.jpg",
+  "IMG_3570.HEIC",
+  "IMG_3574.HEIC",
+  "IMG_3575.HEIC",
+  "IMG_3580.HEIC",
+  "IMG_3775.JPG",
+  "IMG_3779.JPG",
+  "IMG_3780.JPG",
+  "IMG_3781.JPG",
+  "IMG_3782.JPG",
+  "IMG_5869.JPG",
+  "IMG_5892.JPG",
+  "IMG_5902.JPG",
+  "IMG_5911.JPG",
+  "IMG_5921.JPG",
+  "IMG_5922.JPG",
+  "IMG_5923.JPG",
+  "IMG_5964.JPG"
+];
+const teamMemoryVideoFiles = [
+  "AQPXyDTQtFj3fK36NewqfshxGOH_rHZT5mv_NqW3ORNokjJyuUXr4-TwgSFKM6-OINIv_Rc4KMn_NJzEvG-P6-XQ3iOJuY0hM51hbk023Q.mp4",
+  "VID_20260423_134031 (1).mp4",
+  "VID_20260423_134031.mp4",
+  "VID_20260423_134207.mp4",
+  "VID_20260423_134303.mp4"
+];
+const hiGuysClipSources = [
+  "assets/audio%20for%20team/2026-04-27%2018-09-43.mp4",
+  "assets/audio%20for%20team/2026-04-27%2018-10-00.mp4",
+  "assets/audio%20for%20team/2026-04-27%2018-10-19.mp4",
+  "assets/audio%20for%20team/4.mp4"
+];
 const friendSadQuotes = [
   "Some friendships fade quietly, but the memories stay loud.",
   "We did not know those simple days would become the ones we miss most.",
@@ -357,6 +396,73 @@ function teamImagePath(fileName) {
 
 function audioPath(fileName) {
   return `assets/audio/${encodeURIComponent(fileName)}`;
+}
+
+function stripExtension(fileName) {
+  return fileName.replace(/\.[^/.]+$/, "");
+}
+
+function teamMemoryTitle(fileName, index, type) {
+  if (/^IMG_/i.test(fileName)) {
+    return stripExtension(fileName).replace(/_/g, " ");
+  }
+
+  const label = type === "video" ? "Memory Video" : "Memory Photo";
+  return `${label} ${String(index + 1).padStart(2, "0")}`;
+}
+
+function teamMemoryDescription(fileName, type) {
+  const extension = fileName.split(".").pop()?.toUpperCase() || "";
+  if (type === "video") {
+    return "Captured moment from our team memories collection.";
+  }
+  if (extension === "HEIC") {
+    return "HEIC photo from the team folder. If it does not show in your browser, convert it to JPG.";
+  }
+  return "Friends and group memories from our shared museum day.";
+}
+
+function teamMemorySources(fileName) {
+  const sources = [teamImagePath(fileName)];
+  if (/\.heic$/i.test(fileName)) {
+    const museumJpg = `assets/images/${stripExtension(fileName)}.JPG`;
+    sources.push(museumJpg);
+  }
+
+  return Array.from(new Set(sources));
+}
+
+function setupMemoryImageFallback(img) {
+  if (img.dataset.memoryFallbackBound === "true") {
+    return;
+  }
+
+  img.dataset.memoryFallbackBound = "true";
+  img.addEventListener("error", () => {
+    const sources = (img.dataset.memorySources || "").split("||").filter(Boolean);
+    const currentIndex = Number(img.dataset.memorySourceIndex || "0");
+    const nextIndex = currentIndex + 1;
+
+    if (nextIndex < sources.length) {
+      img.dataset.memorySourceIndex = String(nextIndex);
+      img.src = sources[nextIndex];
+
+      const card = img.closest("[data-lightbox-image]");
+      if (card) {
+        card.dataset.lightboxImage = sources[nextIndex];
+      }
+      return;
+    }
+
+    img.style.display = "none";
+    const card = img.closest(".memory-card, .memory-fade-stage");
+    if (card && !card.querySelector(".image-warning")) {
+      const warning = document.createElement("p");
+      warning.className = "image-warning";
+      warning.textContent = "Image unavailable in this browser copy.";
+      card.appendChild(warning);
+    }
+  });
 }
 
 function toSlug(value) {
@@ -730,6 +836,504 @@ function wireImageFallbacks(scope = document) {
       { once: true }
     );
   });
+}
+
+function wireVideoFallbacks(scope = document) {
+  scope.querySelectorAll('video[data-team-video="true"]').forEach((video) => {
+    if (video.dataset.fallbackBound === "true") {
+      return;
+    }
+
+    video.dataset.fallbackBound = "true";
+    video.addEventListener(
+      "error",
+      () => {
+        video.style.display = "none";
+        const card = video.closest(".memory-video-card");
+        if (card && !card.querySelector(".image-warning")) {
+          const warning = document.createElement("p");
+          warning.className = "image-warning";
+          warning.textContent = "Video unavailable in this browser copy.";
+          card.appendChild(warning);
+        }
+      },
+      { once: true }
+    );
+  });
+}
+
+function renderTeamMemoriesGallery() {
+  const imageGrid = document.querySelector("[data-team-memory-grid]");
+  const videoGrid = document.querySelector("[data-team-video-grid]");
+  if (!imageGrid && !videoGrid) {
+    return;
+  }
+
+  if (imageGrid) {
+    if (!teamMemoryImageFiles.length) {
+      imageGrid.innerHTML = '<div class="photo-empty">No team photos found.</div>';
+    } else {
+      imageGrid.innerHTML = teamMemoryImageFiles
+        .map((fileName, index) => {
+          const sources = teamMemorySources(fileName);
+          const source = sources[0];
+          const sourcesList = sources.join("||");
+          const title = teamMemoryTitle(fileName, index, "image");
+
+          return `
+            <article
+              class="photo-card memory-card reveal"
+              style="--delay: ${Math.min(index * 18, 320)}ms"
+              data-lightbox-image="${source}"
+              data-lightbox-alt="${title}"
+              data-lightbox-title="${title}"
+              data-lightbox-chapter="Team Memories"
+              data-lightbox-description="Friends memory photo."
+            >
+              <img
+                src="${source}"
+                alt="${title}"
+                loading="lazy"
+                data-memory-image="true"
+                data-memory-sources="${sourcesList}"
+                data-memory-source-index="0"
+              >
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    observeNewRevealElements(imageGrid);
+    imageGrid.querySelectorAll('img[data-memory-image="true"]').forEach((img) => {
+      setupMemoryImageFallback(img);
+    });
+  }
+
+  if (videoGrid) {
+    if (!teamMemoryVideoFiles.length) {
+      videoGrid.innerHTML = '<div class="photo-empty">No team videos found.</div>';
+    } else {
+      videoGrid.innerHTML = teamMemoryVideoFiles
+        .map((fileName, index) => {
+          const source = teamImagePath(fileName);
+
+          return `
+            <article class="photo-card memory-video-card reveal" style="--delay: ${Math.min(index * 32, 240)}ms">
+              <video controls preload="metadata" playsinline data-team-video="true">
+                <source src="${source}" type="video/mp4">
+              </video>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    observeNewRevealElements(videoGrid);
+    wireVideoFallbacks(videoGrid);
+  }
+
+  document.querySelectorAll("[data-team-image-count]").forEach((element) => {
+    element.textContent = String(teamMemoryImageFiles.length);
+  });
+
+  document.querySelectorAll("[data-team-video-count]").forEach((element) => {
+    element.textContent = String(teamMemoryVideoFiles.length);
+  });
+}
+
+function initTeamMemoriesFadeShow() {
+  const image = document.querySelector("[data-memory-fade-image]");
+  if (!image || !teamMemoryImageFiles.length) {
+    return;
+  }
+
+  const entries = teamMemoryImageFiles.map((fileName, index) => ({
+    title: teamMemoryTitle(fileName, index, "image"),
+    sources: teamMemorySources(fileName)
+  }));
+
+  let activeIndex = 0;
+  let timer = null;
+  const fadeDelay = 3600;
+  const fadeSwapDelay = 340;
+
+  const applySlide = (index) => {
+    activeIndex = getCircularIndex(index, entries.length);
+    const entry = entries[activeIndex];
+    const firstSource = entry.sources[0];
+    image.alt = entry.title;
+    image.dataset.memorySources = entry.sources.join("||");
+    image.dataset.memorySourceIndex = "0";
+    image.src = firstSource;
+  };
+
+  const runNext = () => {
+    image.classList.add("is-fading");
+    window.setTimeout(() => {
+      applySlide(activeIndex + 1);
+      image.classList.remove("is-fading");
+    }, fadeSwapDelay);
+  };
+
+  const stop = () => {
+    if (!timer) {
+      return;
+    }
+
+    window.clearInterval(timer);
+    timer = null;
+  };
+
+  const start = () => {
+    stop();
+    if (entries.length < 2) {
+      return;
+    }
+
+    timer = window.setInterval(runNext, fadeDelay);
+  };
+
+  setupMemoryImageFallback(image);
+  applySlide(0);
+  start();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stop();
+      return;
+    }
+    start();
+  });
+}
+
+function initTeamTabPhonograph() {
+  const recordDisc = document.querySelector("[data-record-disc]");
+  const phonograph = document.querySelector("[data-phonograph]");
+  const toggleButton = document.querySelector("[data-record-toggle]");
+  const nextTrackButton = document.querySelector("[data-track-next]");
+  const statusElement = document.querySelector("[data-player-status]");
+  const audioNote = document.querySelector("[data-audio-note]");
+  const audio = document.querySelector("[data-team-audio]");
+  const videos = Array.from(document.querySelectorAll('video[data-team-video="true"]'));
+
+  if (!audio || !toggleButton || !recordDisc || !phonograph) {
+    return;
+  }
+
+  let activeTrackIndex = 0;
+  let activeTrackFileIndex = 0;
+  const baseMusicVolume = 0.84;
+  const duckedMusicVolume = 0.28;
+  let volumeFadeFrame = null;
+
+  const getActiveTrack = () => phonographTracks[activeTrackIndex];
+  const getActiveTrackFile = (track, fileIndex = activeTrackFileIndex) => track?.files?.[fileIndex] || "";
+
+  const shouldDuckMusic = () => videos.some((video) => !video.paused && !video.muted && video.volume > 0);
+
+  const fadeMusicVolumeTo = (target, duration = 260) => {
+    const clampedTarget = Math.max(0, Math.min(1, target));
+    const from = audio.volume;
+    const delta = clampedTarget - from;
+    if (Math.abs(delta) < 0.01) {
+      audio.volume = clampedTarget;
+      return;
+    }
+
+    if (volumeFadeFrame) {
+      window.cancelAnimationFrame(volumeFadeFrame);
+    }
+
+    const start = performance.now();
+    const tick = (now) => {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      audio.volume = from + delta * progress;
+      if (progress < 1) {
+        volumeFadeFrame = window.requestAnimationFrame(tick);
+      } else {
+        volumeFadeFrame = null;
+      }
+    };
+
+    volumeFadeFrame = window.requestAnimationFrame(tick);
+  };
+
+  const syncMusicDucking = () => {
+    const targetVolume = shouldDuckMusic() ? duckedMusicVolume : baseMusicVolume;
+    fadeMusicVolumeTo(targetVolume);
+  };
+
+  const setPlayerState = (isPlaying) => {
+    const activeTrack = getActiveTrack();
+    const trackTitle = activeTrack?.title || "Music";
+    const trackArtist = activeTrack?.artist || "Unknown artist";
+
+    recordDisc.classList.toggle("is-spinning", isPlaying);
+    phonograph.classList.toggle("playing", isPlaying);
+    toggleButton.textContent = isPlaying ? `Pause ${trackTitle}` : `Play ${trackTitle}`;
+    toggleButton.setAttribute("aria-pressed", String(isPlaying));
+
+    if (statusElement) {
+      statusElement.textContent = isPlaying
+        ? `Now playing: ${trackArtist} - ${trackTitle}.`
+        : `Ready to play ${trackArtist} - ${trackTitle}.`;
+    }
+  };
+
+  const showAudioHelp = (track) => {
+    if (!track) {
+      return;
+    }
+
+    if (audioNote) {
+      audioNote.hidden = false;
+    }
+    if (statusElement) {
+      const options = (track.files || []).map((file) => `assets/audio/${file}`).join(" or ");
+      statusElement.textContent = `Audio file not found. Check ${options}.`;
+    }
+  };
+
+  const setTrackSource = (track, fileIndex = 0) => {
+    const fileName = getActiveTrackFile(track, fileIndex);
+    activeTrackFileIndex = fileIndex;
+    audio.src = audioPath(fileName);
+    audio.load();
+  };
+
+  const tryFallbackFile = (track) => {
+    if (!track?.files?.length) {
+      return false;
+    }
+
+    const nextFileIndex = activeTrackFileIndex + 1;
+    if (nextFileIndex >= track.files.length) {
+      return false;
+    }
+
+    setTrackSource(track, nextFileIndex);
+    return true;
+  };
+
+  const loadTrack = (index) => {
+    if (!phonographTracks.length) {
+      return null;
+    }
+
+    activeTrackIndex = getCircularIndex(index, phonographTracks.length);
+    const activeTrack = getActiveTrack();
+    setTrackSource(activeTrack, 0);
+    setPlayerState(false);
+    syncMusicDucking();
+    return activeTrack;
+  };
+
+  const playActiveTrack = async () => {
+    const activeTrack = getActiveTrack();
+    if (!activeTrack) {
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch (error) {
+      setPlayerState(false);
+      showAudioHelp(activeTrack);
+    }
+  };
+
+  toggleButton.addEventListener("click", async () => {
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    await playActiveTrack();
+  });
+
+  if (nextTrackButton) {
+    nextTrackButton.addEventListener("click", async () => {
+      const wasPlaying = !audio.paused;
+      const nextTrack = loadTrack(activeTrackIndex + 1);
+      if (!nextTrack) {
+        return;
+      }
+
+      if (audioNote) {
+        audioNote.hidden = true;
+      }
+
+      if (wasPlaying) {
+        await playActiveTrack();
+      }
+    });
+  }
+
+  videos.forEach((video) => {
+    ["play", "pause", "ended", "volumechange"].forEach((eventName) => {
+      video.addEventListener(eventName, syncMusicDucking);
+    });
+  });
+
+  audio.addEventListener("loadeddata", () => {
+    if (audioNote) {
+      audioNote.hidden = true;
+    }
+  });
+
+  audio.addEventListener("play", () => {
+    if (audioNote) {
+      audioNote.hidden = true;
+    }
+    setPlayerState(true);
+    syncMusicDucking();
+  });
+
+  audio.addEventListener("pause", () => setPlayerState(false));
+
+  audio.addEventListener("ended", () => {
+    audio.currentTime = 0;
+    setPlayerState(false);
+  });
+
+  audio.addEventListener("error", () => {
+    const track = getActiveTrack();
+    if (tryFallbackFile(track)) {
+      playActiveTrack();
+      return;
+    }
+
+    setPlayerState(false);
+    showAudioHelp(track);
+  });
+
+  audio.volume = baseMusicVolume;
+  const initialTrack = loadTrack(0);
+  if (!initialTrack && statusElement) {
+    statusElement.textContent = "No audio tracks configured.";
+  }
+}
+
+function initHiGuysClipButton() {
+  const button = document.querySelector("[data-hi-guys-toggle]");
+  const clip = document.querySelector("[data-hi-guys-video]");
+  const status = document.querySelector("[data-hi-guys-status]");
+
+  if (!button || !clip || !hiGuysClipSources.length) {
+    return;
+  }
+
+  let activeClipFileIndex = 0;
+  let isSequencePlaying = false;
+
+  const setState = (isPlaying) => {
+    button.setAttribute("aria-pressed", String(isPlaying));
+    if (status) {
+      if (isPlaying) {
+        status.textContent = `Playing "hi guys" ${activeClipFileIndex + 1}/${hiGuysClipSources.length}.`;
+      } else {
+        status.textContent = 'Tap "hi guys" to play all clips.';
+      }
+    }
+  };
+
+  const setClipSource = (fileIndex = 0) => {
+    activeClipFileIndex = Math.max(0, Math.min(fileIndex, hiGuysClipSources.length - 1));
+    clip.src = hiGuysClipSources[activeClipFileIndex];
+    clip.load();
+  };
+
+  const stopSequence = () => {
+    isSequencePlaying = false;
+    clip.pause();
+    clip.currentTime = 0;
+    setClipSource(0);
+    setState(false);
+  };
+
+  const playCurrentClip = async () => {
+    try {
+      await clip.play();
+      setState(true);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const playFromIndex = async (index) => {
+    if (!isSequencePlaying) {
+      return;
+    }
+
+    setClipSource(index);
+    const played = await playCurrentClip();
+    if (played) {
+      return;
+    }
+
+    const nextIndex = activeClipFileIndex + 1;
+    if (nextIndex < hiGuysClipSources.length) {
+      await playFromIndex(nextIndex);
+      return;
+    }
+
+    isSequencePlaying = false;
+    setState(false);
+    if (status) {
+      status.textContent = `Cannot play clips. Check ${hiGuysClipSources.join(" or ")}.`;
+    }
+  };
+
+  button.addEventListener("click", async () => {
+    if (isSequencePlaying) {
+      stopSequence();
+      return;
+    }
+
+    isSequencePlaying = true;
+    await playFromIndex(0);
+  });
+
+  clip.addEventListener("ended", async () => {
+    if (!isSequencePlaying) {
+      return;
+    }
+
+    const nextIndex = activeClipFileIndex + 1;
+    if (nextIndex < hiGuysClipSources.length) {
+      await playFromIndex(nextIndex);
+      return;
+    }
+
+    stopSequence();
+  });
+
+  clip.addEventListener("pause", () => {
+    if (!isSequencePlaying) {
+      setState(false);
+    }
+  });
+
+  clip.addEventListener("error", async () => {
+    if (!isSequencePlaying) {
+      setState(false);
+      return;
+    }
+
+    const nextIndex = activeClipFileIndex + 1;
+    if (nextIndex < hiGuysClipSources.length) {
+      await playFromIndex(nextIndex);
+      return;
+    }
+
+    stopSequence();
+  });
+
+  setClipSource(0);
+  setState(false);
 }
 
 function initGalleryActions() {
@@ -1196,6 +1800,10 @@ try {
   renderGallerySpotlight();
   updateMoodText();
   initTeamFeature();
+  renderTeamMemoriesGallery();
+  initTeamMemoriesFadeShow();
+  initTeamTabPhonograph();
+  initHiGuysClipButton();
   initGalleryActions();
   wireImageFallbacks();
   updateLiveStats();

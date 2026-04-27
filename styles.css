@@ -812,6 +812,40 @@ h3 {
   color: var(--ink-soft);
 }
 
+.team-memories-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(min(280px, 100%), 0.8fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.memory-fade-stage {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.64);
+  box-shadow: var(--shadow-sm);
+}
+
+.memory-fade-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.memory-fade-image.is-fading {
+  opacity: 0;
+}
+
+.team-player-card {
+  align-self: start;
+}
+
 .phonograph-wrap {
   position: relative;
   width: min(100%, 330px);
@@ -1110,6 +1144,24 @@ h3 {
   border-radius: 0;
 }
 
+.memory-video-card {
+  cursor: default;
+  max-width: min(1100px, 100%);
+  margin-inline: auto;
+}
+
+.memory-video-card video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+  background: #101417;
+  object-fit: cover;
+}
+
+.memory-video-grid {
+  grid-template-columns: 1fr;
+}
+
 .photo-meta {
   display: grid;
   gap: 10px;
@@ -1297,6 +1349,7 @@ body.lightbox-open {
   .intro-grid,
   .article-layout,
   .team-grid,
+  .team-memories-stage,
   .gallery-tools,
   .topwork-panel,
   .lightbox-dialog,
